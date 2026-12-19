@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuoCanvas Studio — Live Collaborative Canvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="h-screen w-screen overflow-hidden studio-backdrop text-ink flex flex-col select-none">
+  <!-- TOP COLLABORATION BAR -->
+  <header class="h-[58px] px-3 sm:px-4 flex items-center justify-between gap-3 bg-surface/92 backdrop-blur-xl border-b border-border z-50 shrink-0">
+    <!-- Left -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a href="/app#canvases" title="Back to Dashboard" class="p-2 rounded-xl text-muted hover:text-ink hover:bg-surface-2 transition">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <span id="studioLogo"></span>
+      <input id="canvasTitleInput" type="text" value="Loading..." maxlength="64" class="bg-transparent hover:bg-surface-2 focus:bg-obsidian border border-transparent focus:border-indigoAccent rounded-lg px-2 py-1 text-sm font-bold text-ink outline-none w-40 sm:w-52 truncate transition" />
+      <span id="saveIndicator" title="Auto-saved" class="hidden sm:inline-flex items-center gap-1 text-[11px] text-online">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9 15 2 2 4-4"/></svg>
+      </span>
+    </div>
+
+    <!-- Center: Live Status + Collaborators -->
+    <div class="hidden md:flex items-center gap-3">
+      <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-online/12 border border-online/35 text-[11px] font-bold text-online">
+        <span class="w-2 h-2 rounded-full bg-online animate-pulse-dot"></span>
+        <span id="liveLatencyText">LIVE • 18ms</span>
+      </div>
+      <div id="participantsBar" class="flex items-center -space-x-2"></div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <div class="hidden sm:flex items-center rounded-xl bg-obsidian/70 border border-border p-0.5">
+        <button id="undoBtn" type="button" title="Undo (Ctrl+Z)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-2 transition">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        </button>
+        <button id="redoBtn" type="button" title="Redo (Ctrl+Y)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-2 transition">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+        </button>
+      </div>
+
+      <div class="hidden lg:flex items-center rounded-xl bg-obsidian/70 border border-border px-1 py-0.5 text-xs font-semibold">
+        <button id="zoomOutBtn" type="button" class="px-2 py-1 text-muted hover:text-ink">−</button>
+        <span id="zoomLabel" class="w-11 text-center text-ink">100%</span>
+        <button id="zoomInBtn" type="button" class="px-2 py-1 text-muted hover:text-ink">+</button>
+      </div>
+
+      <button id="topReplayBtn" type="button" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-2 hover:bg-surface-3 border border-border text-xs font-semibold text-ink transition">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+        <span>Replay</span>
+      </button>
+
+      <button id="exportBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl duo-gradient duo-gradient-hover text-white text-xs font-semibold shadow-glow transition">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export</span>
+      </button>
+
+      <button id="shareBtn" type="button" title="Share invite link" class="p-2 rounded-xl bg-surface-2 hover:bg-surface-3 border border-border text-muted hover:text-ink transition">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex min-h-0 p-2.5 gap-2.5 relative overflow-hidden">
+    <!-- Left Vertical Tool Dock -->
+    <aside id="toolDock" class="w-[52px] shrink-0 rounded-2xl glass-panel shadow-studio py-2.5 px-1.5 flex flex-col items-center gap-1 overflow-y-auto z-30"></aside>
+
+    <!-- Brush Variants Drawer -->
+    <aside id="brushPanel" class="hidden md:flex w-[224px] shrink-0 rounded-2xl glass-panel shadow-studio p-3.5 flex-col z-30 overflow-y-auto">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-sm font-bold text-ink">Brushes</h2>
+        <button id="clearCanvasBtn" type="button" title="Clear canvas" class="text-[10px] font-semibold text-dim hover:text-pinkAccent transition">Clear</button>
+      </div>
+
+      <!-- Brush Category Tabs -->
+      <div class="grid grid-cols-3 gap-1 border-b border-border pb-2 mb-3">
+        <button data-btab="paint" class="btab-btn py-1 text-[11px] font-semibold rounded-lg text-ink bg-surface-2 border border-border-light transition">Paint</button>
+        <button data-btab="fx" class="btab-btn py-1 text-[11px] font-semibold rounded-lg text-muted hover:text-ink transition">FX</button>
+        <button data-btab="texture" class="btab-btn py-1 text-[11px] font-semibold rounded-lg text-muted hover:text-ink transition">Texture</button>
+      </div>
+
+      <!-- Variant Cards -->
+      <div id="brushVariantsList" class="space-y-2 flex-1 overflow-y-auto pr-0.5"></div>
+
+      <!-- Sliders -->
+      <div class="pt-3 mt-3 border-t border-border space-y-3">
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-muted">Size</span>
+            <span id="sizeVal" class="font-semibold text-ink">28 px</span>
+          </div>
+          <input id="sizeSlider" type="range" min="2" max="140" value="28" class="studio-slider" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-muted">Opacity</span>
+            <span id="opacityVal" class="font-semibold text-ink">76%</span>
+          </div>
+          <input id="opacitySlider" type="range" min="5" max="100" value="76" class="studio-slider" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-muted">Smoothing</span>
+            <span id="smoothVal" class="font-semibold text-ink">65%</span>
+          </div>
+          <input id="smoothSlider" type="range" min="0" max="100" value="65" class="studio-slider" />
+        </div>
+
+        <!-- Blend Mode Chips -->
+        <div class="grid grid-cols-3 gap-1 pt-1">
+          <button type="button" data-blend="normal" class="blend-btn py-1.5 rounded-lg text-[10px] font-semibold border border-indigoAccent/60 bg-indigoAccent/20 text-ink">Normal</button>
+          <button type="button" data-blend="screen" class="blend-btn py-1.5 rounded-lg text-[10px] font-semibold border border-border bg-obsidian text-muted hover:text-ink">Glow</button>
+          <button type="button" data-blend="multiply" class="blend-btn py-1.5 rounded-lg text-[10px] font-semibold border border-border bg-obsidian text-muted hover:text-ink">Multiply</button>
+        </div>
+
+        <!-- Shape Sub-picker (shown when Shape tool active) -->
+        <div id="shapeOptions" class="hidden pt-2 border-t border-border">
+          <div class="text-[10px] font-semibold text-muted uppercase mb-1.5">Shape Mode</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" data-shape="line" class="shape-btn py-1 rounded-lg text-[10px] font-semibold border border-indigoAccent bg-indigoAccent/20 text-ink">Line</button>
+            <button type="button" data-shape="rect" class="shape-btn py-1 rounded-lg text-[10px] font-semibold border border-border bg-obsidian text-muted">Rect</button>
+            <button type="button" data-shape="circle" class="shape-btn py-1 rounded-lg text-[10px] font-semibold border border-border bg-obsidian text-muted">Circle</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER CANVAS VIEWPORT -->
+    <main id="canvasViewport" class="flex-1 relative flex items-center justify-center overflow-hidden min-w-0">
+      <div id="artboardWrap" class="relative shadow-studio rounded-lg transition-transform duration-75" style="transform-origin: center center;">
+        <div id="artboardFrame" class="relative overflow-hidden rounded-lg surface-dark border border-border-light/60">
+          <!-- Main Composited Display Canvas -->
+          <canvas id="mainCanvas" class="block w-full h-full"></canvas>
+          <!-- Onion Skin Overlay -->
+          <canvas id="onionCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-0 transition-opacity"></canvas>
+          <!-- Live Stroke Preview (for shapes & active drag) -->
+          <canvas id="previewCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          <!-- 60fps Particle Trails / Glow FX Overlay -->
+          <canvas id="fxCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          <!-- Remote Cursors & Ripples Container -->
+          <div id="cursorsLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        </div>
+      </div>
+
+      <!-- Floating Emoji Reactions Container -->
+      <div id="reactionsLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-40"></div>
+
+      <!-- BOTTOM CENTER FLOATING ANIMATION BAR -->
+      <div class="fixed md:absolute bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-2 rounded-2xl glass-panel shadow-studio border border-border-light">
+        <button id="timelapseBtn" type="button" class="flex items-center gap-1.5 text-xs font-semibold text-ink hover:text-cyanAccent whitespace-nowrap transition">
+          <svg id="timelapseIcon" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 text-cyanAccent shrink-0"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span id="timelapseLabel">Timelapse</span>
+        </button>
+
+        <span class="h-4 w-px bg-border shrink-0"></span>
+
+        <button type="button" data-studio-fx="particles" class="flex items-center gap-2 text-xs text-muted hover:text-ink whitespace-nowrap transition">
+          <span class="toggle-track on-cyan" id="toggleParticles"><span class="toggle-thumb"></span></span>
+          <span>Particle FX</span>
+        </button>
+
+        <button type="button" data-studio-fx="onionSkin" class="hidden sm:flex items-center gap-2 text-xs text-muted hover:text-ink whitespace-nowrap transition">
+          <span class="toggle-track" id="toggleOnion"><span class="toggle-thumb"></span></span>
+          <span>Onion Skin</span>
+        </button>
+
+        <button type="button" data-studio-fx="glowPulse" class="hidden sm:flex items-center gap-2 text-xs text-muted hover:text-ink whitespace-nowrap transition">
+          <span class="toggle-track" id="toggleGlow"><span class="toggle-thumb"></span></span>
+          <span>Glow Pulse</span>
+        </button>
+
+        <select id="replaySpeed" class="bg-obsidian border border-border rounded-lg px-2 py-1 text-[11px] font-semibold text-ink outline-none cursor-pointer">
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="4">4x</option>
+        </select>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR DOCK -->
+    <aside class="hidden lg:flex w-[262px] shrink-0 rounded-2xl glass-panel shadow-studio p-3.5 flex-col gap-3.5 z-30 overflow-y-auto">
+      <!-- Color Wheel Picker -->
+      <div class="flex flex-col items-center">
+        <div class="relative w-[176px] h-[176px]">
+          <canvas id="colorWheelCanvas" width="176" height="176" class="cursor-crosshair block"></canvas>
+          <canvas id="svSquareCanvas" width="90" height="90" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md cursor-crosshair border border-white/20 shadow"></canvas>
+        </div>
+
+        <!-- Dual Active Swatch + Hex + Palette Harmonies -->
+        <div class="w-full space-y-2 mt-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center -space-x-2 shrink-0">
+              <button id="primarySwatch" type="button" title="Active Color" class="w-7 h-7 rounded-full ring-2 ring-white z-10 shadow" style="background:#EC4899"></button>
+              <button id="secondarySwatch" type="button" title="Swap Secondary Color" class="w-6 h-6 rounded-full ring-2 ring-border bg-cyanAccent"></button>
+            </div>
+            <input id="hexInput" type="text" value="#EC4899" maxlength="7" class="w-[74px] px-1.5 py-1 rounded-md bg-obsidian border border-border text-[11px] font-mono text-ink text-center outline-none focus:border-indigoAccent" />
+          </div>
+          <div id="quickSwatches" class="flex items-center justify-between gap-1.5 px-1"></div>
+        </div>
+      </div>
+
+      <!-- Layers Stack -->
+      <div class="border-t border-border pt-3 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold text-ink">Layers</h3>
+          <button id="addLayerBtn" type="button" class="px-2 py-0.5 rounded-md bg-surface-2 hover:bg-surface-3 border border-border text-[10px] font-semibold text-ink transition">+ Layer</button>
+        </div>
+        <div id="layersList" class="space-y-1.5 max-h-[170px] overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- Duo Mini Chat -->
+      <div class="border-t border-border pt-3 flex-1 flex flex-col min-h-[160px]">
+        <h3 class="text-xs font-bold text-ink mb-2">Duo Chat</h3>
+        <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2 pr-0.5 text-xs max-h-[150px]"></div>
+
+        <!-- Quick Reactions -->
+        <div class="flex items-center justify-between gap-1 py-2 border-t border-border mt-2">
+          <button type="button" data-react="👍" class="hover:scale-125 transition text-base">👍</button>
+          <button type="button" data-react="😄" class="hover:scale-125 transition text-base">😄</button>
+          <button type="button" data-react="✨" class="hover:scale-125 transition text-base">✨</button>
+          <button type="button" data-react="🔥" class="hover:scale-125 transition text-base">🔥</button>
+          <button type="button" data-react="❤️" class="hover:scale-125 transition text-base">❤️</button>
+        </div>
+
+        <form id="chatForm" class="flex items-center gap-1.5">
+          <input id="chatInput" type="text" placeholder="Message..." maxlength="300" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-obsidian border border-border focus:border-indigoAccent text-xs text-ink placeholder:text-dim outline-none" />
+          <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-indigoAccent hover:bg-indigo-500 text-white text-xs font-semibold transition">Send</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Share Invite Modal -->
+  <div id="shareModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl glass-panel border border-border-light p-6 shadow-studio animate-fade-in-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-ink">Invite a Friend to Paint Live</h3>
+        <button id="closeShareBtn" type="button" class="text-muted hover:text-ink">✕</button>
+      </div>
+      <p class="text-xs text-muted mb-4">Share this link or open it in a second browser window signed in as Alex to see real-time dual cursors & strokes!</p>
+      <div class="flex gap-2">
+        <input id="shareLinkInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-border text-xs font-mono text-cyanAccent outline-none" />
+        <button id="copyShareBtn" type="button" class="px-4 py-2 rounded-xl duo-gradient text-white text-xs font-semibold">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/studio.js"></script>
+</body>
+</html>

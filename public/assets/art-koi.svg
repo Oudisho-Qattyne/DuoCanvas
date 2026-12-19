@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+        <defs>
+          <linearGradient id="pond" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0C4A6E"/>
+            <stop offset="55%" stop-color="#155E75"/>
+            <stop offset="100%" stop-color="#1E3A5F"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="450" fill="url(#pond)"/>
+        <g fill="#22C55E" opacity="0.58">
+          <circle cx="135" cy="115" r="76"/><circle cx="660" cy="340" r="88"/>
+          <circle cx="620" cy="95" r="54"/><circle cx="195" cy="365" r="62"/>
+        </g>
+        <g fill="none" stroke="#FFFFFF" opacity="0.22" stroke-width="2">
+          <circle cx="400" cy="225" r="120"/><circle cx="400" cy="225" r="165"/>
+        </g>
+        <path d="M290 250 Q360 155 460 190 Q415 245 335 280 Z" fill="#FB923C"/>
+        <path d="M350 218 Q390 190 420 202 Q395 232 360 238 Z" fill="#FFFFFF"/>
+        <path d="M510 315 Q440 280 390 320 Q450 365 520 340 Z" fill="#F8FAFC"/>
+        <circle cx="445" cy="322" r="16" fill="#EF4444"/>
+        <circle cx="155" cy="100" r="16" fill="#F9A8D4"/>
+        <circle cx="665" cy="330" r="18" fill="#FDE68A"/>
+      </svg>

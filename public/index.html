@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuoCanvas — Paint together, in real time.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="min-h-screen auth-ambient overflow-x-hidden">
+  <div class="min-h-screen grid lg:grid-cols-12">
+    <!-- Left Hero Panel (55%) -->
+    <section class="relative lg:col-span-7 flex flex-col justify-between p-7 lg:p-10 border-b lg:border-b-0 lg:border-r border-border overflow-hidden">
+      <!-- Brand Header -->
+      <div class="flex items-center gap-3 z-10">
+        <span id="brandLogo"></span>
+        <span class="text-2xl font-bold tracking-tight text-ink">DuoCanvas</span>
+      </div>
+
+      <!-- Live Animated Collaborative Canvas Preview -->
+      <div class="relative my-4 z-10 max-w-xl w-full mx-auto">
+        <div class="rounded-2xl p-2.5 bg-surface/80 border border-border-light shadow-studio">
+          <div class="relative rounded-xl overflow-hidden aspect-[16/9] bg-[#16192B]">
+            <img src="/assets/art-sunset.svg" alt="Collaborative Canvas Preview" class="w-full h-full object-cover opacity-80" />
+            <canvas id="heroCanvas" class="absolute inset-0 w-full h-full"></canvas>
+
+            <!-- Live Cursor: Maya -->
+            <div id="heroCursorMaya" class="absolute pointer-events-none transition-none" style="left: 28%; top: 38%;">
+              <svg width="20" height="22" viewBox="0 0 20 22" fill="none">
+                <path d="M2 2L17 9.5L10.2 12L7.5 19L2 2Z" fill="#EC4899" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span class="ml-3 -mt-1 inline-block px-3 py-1 rounded-full bg-pinkAccent text-white text-xs font-semibold shadow-glow-pink">Maya</span>
+            </div>
+
+            <!-- Live Cursor: Alex -->
+            <div id="heroCursorAlex" class="absolute pointer-events-none transition-none" style="left: 68%; top: 58%;">
+              <svg width="20" height="22" viewBox="0 0 20 22" fill="none">
+                <path d="M2 2L17 9.5L10.2 12L7.5 19L2 2Z" fill="#22D3EE" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span class="ml-3 -mt-1 inline-block px-3 py-1 rounded-full bg-cyanAccent text-obsidian text-xs font-semibold shadow-glow-cyan">Alex</span>
+            </div>
+
+            <!-- Subtle Live Badge -->
+            <div class="absolute top-3 left-3 flex items-center gap-2 px-3 py-1 rounded-full bg-obsidian/70 backdrop-blur border border-white/10 text-[11px] font-semibold text-ink">
+              <span class="w-2 h-2 rounded-full bg-online animate-pulse-dot"></span>
+              <span>LIVE DUO SESSION • 18ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Headline -->
+      <div class="z-10 max-w-xl">
+        <h1 class="text-4xl lg:text-[44px] font-extrabold tracking-tight leading-[1.12] text-ink">
+          Paint together, in <span class="duo-text-gradient">real time.</span>
+        </h1>
+        <p class="mt-3 text-base text-muted">
+          Create a shared canvas with any friend. Every stroke, brush variant, and sparkle animation — live.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Auth Card Panel (45%) -->
+    <section class="lg:col-span-5 flex items-center justify-center p-6 sm:p-10">
+      <div class="w-full max-w-[430px] rounded-2xl glass-panel p-7 sm:p-8 shadow-studio animate-fade-in-up">
+        <div class="text-center">
+          <h2 id="authTitle" class="text-2xl font-bold tracking-tight text-ink">Create your account</h2>
+          <p id="authSubtitle" class="text-sm text-muted mt-1">Join artists around the world</p>
+        </div>
+
+        <!-- Segmented Toggle -->
+        <div class="mt-6 grid grid-cols-2 p-1 rounded-xl bg-surface-2 border border-border">
+          <button type="button" id="tabSignUp" class="py-2 text-sm font-semibold rounded-lg bg-obsidian text-ink shadow border border-border-light transition">Sign Up</button>
+          <button type="button" id="tabSignIn" class="py-2 text-sm font-semibold rounded-lg text-muted hover:text-ink transition">Sign In</button>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="authError" class="hidden mt-4 px-3.5 py-2.5 rounded-xl bg-pinkAccent/15 border border-pinkAccent/40 text-pink-200 text-xs font-medium"></div>
+
+        <!-- Form -->
+        <form id="authForm" class="mt-5 space-y-3.5" autocomplete="on">
+          <div id="fieldNameWrap">
+            <label class="block text-xs font-medium text-muted mb-1.5" for="inputName">Full Name</label>
+            <input id="inputName" type="text" placeholder="Maya Lin" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-border focus:border-indigoAccent focus:ring-2 focus:ring-indigoAccent/30 outline-none text-sm text-ink placeholder:text-dim transition" />
+          </div>
+
+          <div id="fieldUsernameWrap">
+            <label class="block text-xs font-medium text-muted mb-1.5" for="inputUsername">Username (@handle)</label>
+            <input id="inputUsername" type="text" placeholder="@mayalin" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-border focus:border-indigoAccent focus:ring-2 focus:ring-indigoAccent/30 outline-none text-sm text-ink placeholder:text-dim transition" />
+          </div>
+
+          <div>
+            <label id="emailLabel" class="block text-xs font-medium text-muted mb-1.5" for="inputEmail">Email Address</label>
+            <input id="inputEmail" type="text" placeholder="maya@duocanvas.app" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-border focus:border-indigoAccent focus:ring-2 focus:ring-indigoAccent/30 outline-none text-sm text-ink placeholder:text-dim transition" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="inputPassword">Password</label>
+            <div class="relative">
+              <input id="inputPassword" type="password" placeholder="••••••••" required minlength="6" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-obsidian/80 border border-border focus:border-indigoAccent focus:ring-2 focus:ring-indigoAccent/30 outline-none text-sm text-ink placeholder:text-dim transition" />
+              <button type="button" id="togglePw" class="absolute right-3 top-1/2 -translate-y-1/2 text-dim hover:text-ink transition" aria-label="Toggle password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="w-4 h-4"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Avatar Picker (Sign Up only) -->
+          <div id="avatarPickerWrap" class="pt-1">
+            <label class="block text-xs font-medium text-muted mb-2">Choose an avatar</label>
+            <div id="avatarGrid" class="flex items-center justify-between gap-2"></div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="w-full mt-2 py-2.5 rounded-xl duo-gradient duo-gradient-hover text-white font-semibold text-sm shadow-glow transition cursor-pointer">
+            Create Account
+          </button>
+        </form>
+
+        <!-- Quick Demo Login -->
+        <div class="mt-5 flex items-center gap-3">
+          <div class="h-px flex-1 bg-border"></div>
+          <span class="text-[11px] font-medium text-dim uppercase tracking-wider">or instant demo</span>
+          <div class="h-px flex-1 bg-border"></div>
+        </div>
+        <div class="mt-3.5 grid grid-cols-2 gap-2.5">
+          <button type="button" data-demo="maya@duocanvas.app" class="demo-btn flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-surface-2 hover:bg-surface-3 border border-border text-xs font-semibold text-ink transition">
+            <img src="/assets/avatar-maya.svg" alt="Maya" class="w-5 h-5 rounded-full ring-1 ring-pinkAccent" />
+            <span>Demo as Maya</span>
+          </button>
+          <button type="button" data-demo="alex@duocanvas.app" class="demo-btn flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-surface-2 hover:bg-surface-3 border border-border text-xs font-semibold text-ink transition">
+            <img src="/assets/avatar-alex.svg" alt="Alex" class="w-5 h-5 rounded-full ring-1 ring-cyanAccent" />
+            <span>Demo as Alex</span>
+          </button>
+        </div>
+
+        <p class="mt-5 text-center text-xs text-muted">
+          <span id="switchText">Already have an account?</span>
+          <button type="button" id="switchLink" class="text-pinkAccent hover:text-pink-400 font-semibold ml-1">Sign in</button>
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script src="/js/ui.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

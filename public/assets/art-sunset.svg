@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1E1B4B"/>
+            <stop offset="48%" stop-color="#7E22CE"/>
+            <stop offset="76%" stop-color="#EC4899"/>
+            <stop offset="100%" stop-color="#FDBA74"/>
+          </linearGradient>
+          <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F472B6"/>
+            <stop offset="45%" stop-color="#4338CA"/>
+            <stop offset="100%" stop-color="#0F172A"/>
+          </linearGradient>
+          <radialGradient id="sun" cx="50%" cy="62%" r="28%">
+            <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+            <stop offset="60%" stop-color="#F472B6" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#7E22CE" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="290" fill="url(#sky)"/>
+        <rect width="800" height="290" fill="url(#sun)"/>
+        <g opacity="0.72">
+          <ellipse cx="160" cy="145" rx="135" ry="44" fill="#A855F7"/>
+          <ellipse cx="220" cy="128" rx="90" ry="36" fill="#FB7185"/>
+          <ellipse cx="640" cy="150" rx="150" ry="42" fill="#6366F1"/>
+          <ellipse cx="590" cy="134" rx="95" ry="30" fill="#F472B6"/>
+        </g>
+        <path d="M0 290 L130 238 L250 272 L400 226 L560 270 L690 236 L800 280 L800 295 L0 295 Z" fill="#1E1B4B" opacity="0.88"/>
+        <rect y="290" width="800" height="160" fill="url(#lake)"/>
+        <g stroke="#22D3EE" stroke-linecap="round" opacity="0.65">
+          <path d="M120 75 Q320 130 560 55" fill="none" stroke-width="5"/>
+          <path d="M460 110 Q610 70 760 95" fill="none" stroke-width="3"/>
+        </g>
+        <g fill="#FEF08A">
+          <circle cx="150" cy="54" r="2.6"/><circle cx="290" cy="40" r="2.1"/>
+          <circle cx="490" cy="62" r="3.4"/><circle cx="620" cy="46" r="2.8"/>
+          <circle cx="710" cy="82" r="2"/><circle cx="535" cy="96" r="1.8"/>
+        </g>
+        <g stroke="#FDE68A" stroke-width="3" opacity="0.48" stroke-linecap="round">
+          <line x1="320" y1="325" x2="480" y2="325"/>
+          <line x1="280" y1="350" x2="520" y2="350"/>
+          <line x1="340" y1="378" x2="455" y2="378"/>
+        </g>
+      </svg>
