@@ -444,25 +444,38 @@ async function hydrateFromTurso(fallbackMeta) {
   return { users, sessions, canvases, canvasInvites, friendRequests, notifications, messages, meta };
 }
 
+async function withRetry(fn, retries = 3, delayMs = 450) {
+  let lastErr;
+  for (let i = 0; i < retries; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      if (i < retries - 1) {
+        await new Promise((r) => setTimeout(r, delayMs * (i + 1)));
+      }
+    }
+  }
+  throw lastErr;
+}
+
 async function initDb() {
   // Always ensure SVG assets exist on disk in public/assets
   const generatedAssets = generateArtworkAssets();
 
   client = createLibsqlClient();
-  for (const sql of SCHEMA_STATEMENTS) {
-    await client.execute(sql);
-  }
+  await withRetry(() => client.batch(SCHEMA_STATEMENTS, "write"));
 
-  const countRes = await client.execute("SELECT COUNT(*) AS cnt FROM users");
+  const countRes = await withRetry(() => client.execute("SELECT COUNT(*) AS cnt FROM users"));
   const userCount = Number(countRes.rows[0]?.cnt || 0);
 
   if (userCount === 0) {
     console.log("  🌱 Seeding initial DuoCanvas data into database...");
     const seed = createSeedData();
-    await seedToTurso(seed);
+    await withRetry(() => seedToTurso(seed));
   }
 
-  state = await hydrateFromTurso(generatedAssets);
+  state = await withRetry(() => hydrateFromTurso(generatedAssets));
   console.log(
     isTursoCloud
       ? `  🗄️  Connected to Turso Cloud (${dbUrl})`
