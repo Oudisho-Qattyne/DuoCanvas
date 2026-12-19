@@ -10,8 +10,25 @@
   <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body class="min-h-screen bg-obsidian text-ink flex overflow-x-hidden">
-  <!-- Fixed Left Sidebar -->
-  <aside id="sidebar" class="fixed inset-y-0 left-0 w-[228px] bg-surface border-r border-border flex flex-col z-40">
+  <!-- Mobile Sticky Top Header (< lg) -->
+  <header class="lg:hidden fixed top-0 inset-x-0 h-14 px-4 bg-surface/95 backdrop-blur-xl border-b border-border flex items-center justify-between gap-2 z-50">
+    <a href="#explore" class="flex items-center gap-2 min-w-0">
+      <span id="mobileLogo"></span>
+      <span class="text-base font-bold tracking-tight text-ink truncate">DuoCanvas</span>
+    </a>
+    <div class="flex items-center gap-2">
+      <button id="mobileNewCanvasBtn" type="button" title="New Duo Canvas" class="flex items-center gap-1 px-3 py-1.5 rounded-xl duo-gradient text-white text-xs font-semibold shadow-glow">
+        <span>+</span><span>New</span>
+      </button>
+      <button id="mobileProfileBtn" type="button" class="relative shrink-0" title="My Profile">
+        <img id="mobileSelfAvatar" src="/assets/avatar-maya.svg" alt="You" class="w-8 h-8 rounded-full object-cover ring-2 ring-indigoAccent/60 bg-surface-3" />
+        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-online ring-2 ring-surface"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fixed Left Sidebar (Desktop lg+) -->
+  <aside id="sidebar" class="hidden lg:flex fixed inset-y-0 left-0 w-[228px] bg-surface border-r border-border flex-col z-40">
     <!-- Brand -->
     <a href="#explore" class="flex items-center gap-2.5 px-5 py-5">
       <span id="sidebarLogo"></span>
@@ -40,13 +57,16 @@
   </aside>
 
   <!-- Main Content Shell -->
-  <main class="flex-1 ml-[228px] min-h-screen flex flex-col">
-    <div id="viewRoot" class="flex-1 px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto"></div>
+  <main class="flex-1 lg:ml-[228px] min-h-screen flex flex-col pt-14 lg:pt-0 pb-20 lg:pb-0 w-full min-w-0">
+    <div id="viewRoot" class="flex-1 px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 max-w-[1440px] w-full mx-auto"></div>
   </main>
 
+  <!-- Mobile Bottom Navigation Bar (< lg) -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur-xl border-t border-border grid grid-cols-6 px-1 pt-1.5 safe-pb z-50"></nav>
+
   <!-- Create New Duo Canvas Modal (Mockup #4) -->
-  <div id="createModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div class="w-full max-w-[560px] rounded-2xl glass-panel shadow-studio border border-border-light p-6 sm:p-7 animate-fade-in-up">
+  <div id="createModal" class="hidden fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm">
+    <div class="w-full max-w-[560px] max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl glass-panel shadow-studio border border-border-light p-5 sm:p-7 animate-fade-in-up">
       <div class="flex items-center justify-between mb-5">
         <div>
           <h2 class="text-xl font-bold text-ink">Create New Duo Canvas</h2>
@@ -64,14 +84,14 @@
 
         <!-- Invite a Friend -->
         <div>
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
             <div>
               <div class="text-xs font-semibold text-ink">Invite a Friend</div>
               <div class="text-[11px] text-muted">Pick an online friend to collaborate live</div>
             </div>
-            <input id="modalFriendSearch" type="text" placeholder="Search friends..." class="w-40 px-2.5 py-1.5 rounded-lg bg-obsidian border border-border text-xs text-ink placeholder:text-dim outline-none focus:border-indigoAccent" />
+            <input id="modalFriendSearch" type="text" placeholder="Search friends..." class="w-full sm:w-40 px-2.5 py-1.5 rounded-lg bg-obsidian border border-border text-xs text-ink placeholder:text-dim outline-none focus:border-indigoAccent" />
           </div>
-          <div id="modalFriendGrid" class="flex items-center gap-3 overflow-x-auto pb-1"></div>
+          <div id="modalFriendGrid" class="flex items-center gap-3 overflow-x-auto pb-1 no-scrollbar"></div>
         </div>
 
         <!-- Canvas Size -->

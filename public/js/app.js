@@ -23,17 +23,19 @@
   };
 
   document.getElementById("sidebarLogo").innerHTML = DC.logoSvg(28);
+  const mobileLogo = document.getElementById("mobileLogo");
+  if (mobileLogo) mobileLogo.innerHTML = DC.logoSvg(26);
   document.getElementById("logoutBtn").innerHTML = DC.icons.logout;
   document.getElementById("closeCreateModal").innerHTML = DC.icons.x;
   document.getElementById("createBtnIcon").innerHTML = DC.icons.brush;
 
   const NAV_ITEMS = [
-    { id: "home", label: "Home", icon: "home" },
-    { id: "explore", label: "Explore", icon: "explore" },
-    { id: "friends", label: "Friends", icon: "friends" },
-    { id: "canvases", label: "My Canvases", icon: "canvases" },
-    { id: "notifications", label: "Notifications", icon: "bell" },
-    { id: "settings", label: "Settings", icon: "settings" },
+    { id: "home", label: "Home", short: "Home", icon: "home" },
+    { id: "explore", label: "Explore", short: "Explore", icon: "explore" },
+    { id: "friends", label: "Friends", short: "Friends", icon: "friends" },
+    { id: "canvases", label: "My Canvases", short: "Canvases", icon: "canvases" },
+    { id: "notifications", label: "Notifications", short: "Alerts", icon: "bell" },
+    { id: "settings", label: "Settings", short: "Settings", icon: "settings" },
   ];
 
   function renderSidebar() {
@@ -56,10 +58,31 @@
       </a>`;
     }).join("");
 
+    // Mobile Bottom Navigation Bar
+    const mobileNav = document.getElementById("mobileBottomNav");
+    if (mobileNav) {
+      mobileNav.innerHTML = NAV_ITEMS.map((item) => {
+        const active = state.route === item.id;
+        const badge =
+          item.id === "notifications" && state.unreadCount > 0
+            ? `<span class="absolute -top-1 -right-2 px-1 min-w-[16px] h-4 rounded-full bg-pinkAccent text-[9px] font-bold text-white flex items-center justify-center ring-2 ring-surface">${state.unreadCount}</span>`
+            : "";
+        return `
+        <a href="#${item.id}" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition ${
+          active ? "text-ink" : "text-muted"
+        }">
+          <span class="relative ${active ? "text-pinkAccent" : ""}">${DC.icons[item.icon]}${badge}</span>
+          <span class="text-[10px] font-semibold leading-tight truncate max-w-full">${item.short}</span>
+        </a>`;
+      }).join("");
+    }
+
     if (state.me) {
       document.getElementById("selfAvatar").src = state.me.avatar;
       document.getElementById("selfName").textContent = state.me.name;
       document.getElementById("selfHandle").textContent = `@${state.me.username}`;
+      const mAv = document.getElementById("mobileSelfAvatar");
+      if (mAv) mAv.src = state.me.avatar;
     }
   }
 
@@ -114,19 +137,19 @@
               <h1 class="text-2xl font-bold tracking-tight text-ink">Explore Artists & Friends</h1>
               <p class="text-xs text-muted mt-0.5">Discover creators and collaborate in real-time</p>
             </div>
-            <div class="flex items-center gap-3">
-              <div class="relative w-full md:w-[290px]">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full md:w-auto">
+              <div class="relative flex-1 md:w-[290px]">
                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-dim">${DC.icons.search}</span>
                 <input id="exploreSearch" type="text" value="${DC.esc(state.exploreQuery)}" placeholder="Search friends, artists, or styles..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-surface border border-border focus:border-indigoAccent focus:ring-2 focus:ring-indigoAccent/25 outline-none text-sm text-ink placeholder:text-dim transition" />
               </div>
-              <button type="button" id="exploreNewCanvasBtn" class="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl duo-gradient duo-gradient-hover text-white text-sm font-semibold shadow-glow transition">
+              <button type="button" id="exploreNewCanvasBtn" class="hidden sm:flex shrink-0 items-center justify-center gap-1.5 px-4 py-2 rounded-xl duo-gradient duo-gradient-hover text-white text-sm font-semibold shadow-glow transition">
                 ${DC.icons.plus}<span>New Canvas</span>
               </button>
             </div>
           </div>
 
           <!-- Filter Chips -->
-          <div id="exploreChips" class="flex items-center gap-2 overflow-x-auto pb-2 mb-4">
+          <div id="exploreChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4">
             ${STYLE_CHIPS.map((chip) => {
               const active = state.exploreTag === chip;
               return `<button type="button" data-chip="${DC.esc(chip)}" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ${
@@ -829,12 +852,22 @@
             </div>
           </div>
 
-          <div class="pt-3 border-t border-border flex justify-end">
-            <button type="submit" class="px-5 py-2.5 rounded-xl duo-gradient duo-gradient-hover text-white text-sm font-semibold shadow-glow transition">Save Changes</button>
+          <div class="pt-3 border-t border-border flex items-center justify-between gap-3">
+            <button type="button" id="settingsLogoutBtn" class="lg:hidden flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-2 hover:bg-pinkAccent/15 border border-border text-xs font-semibold text-muted hover:text-pinkAccent transition">${DC.icons.logout}<span>Sign Out</span></button>
+            <button type="submit" class="ml-auto px-5 py-2.5 rounded-xl duo-gradient duo-gradient-hover text-white text-sm font-semibold shadow-glow transition">Save Changes</button>
           </div>
         </form>
       </div>
     `;
+
+    const sOut = document.getElementById("settingsLogoutBtn");
+    if (sOut) {
+      sOut.addEventListener("click", async () => {
+        await DC.api("/api/auth/logout", { method: "POST" });
+        DC.setToken("");
+        window.location.href = "/";
+      });
+    }
 
     const drawAvatars = () => {
       const grid = document.getElementById("setAvatarGrid");
@@ -1161,10 +1194,20 @@
     }
   });
 
-  // Sidebar profile & logout
+  // Sidebar & Mobile header actions
   document.getElementById("selfProfileBtn").addEventListener("click", () => {
     window.location.hash = `#profile/${state.me.id}`;
   });
+  const mProfBtn = document.getElementById("mobileProfileBtn");
+  if (mProfBtn) {
+    mProfBtn.addEventListener("click", () => {
+      window.location.hash = `#profile/${state.me.id}`;
+    });
+  }
+  const mNewBtn = document.getElementById("mobileNewCanvasBtn");
+  if (mNewBtn) {
+    mNewBtn.addEventListener("click", () => openCreateModal());
+  }
   document.getElementById("logoutBtn").addEventListener("click", async () => {
     await DC.api("/api/auth/logout", { method: "POST" });
     DC.setToken("");

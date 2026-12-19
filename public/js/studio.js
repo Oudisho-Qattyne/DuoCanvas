@@ -374,6 +374,8 @@
   function setColorHex(hex, updateHsv = true) {
     state.color = hex;
     document.getElementById("primarySwatch").style.background = hex;
+    const mDot = document.getElementById("mobileColorDot");
+    if (mDot) mDot.style.background = hex;
     document.getElementById("hexInput").value = hex;
     if (updateHsv) {
       const hsv = hexToHsv(hex);
@@ -737,8 +739,9 @@
   // ==========================================
   function fitArtboard() {
     const vp = document.getElementById("canvasViewport");
-    const maxW = vp.clientWidth - 40;
-    const maxH = vp.clientHeight - 76;
+    const isMobile = window.innerWidth < 1024;
+    const maxW = Math.max(120, vp.clientWidth - (isMobile ? 12 : 40));
+    const maxH = Math.max(120, vp.clientHeight - (isMobile ? 20 : 76));
     const cw = state.canvas?.width || 1280;
     const ch = state.canvas?.height || 720;
     const scale = Math.min(maxW / cw, maxH / ch, 1);
@@ -1056,6 +1059,47 @@
   // ==========================================
   document.getElementById("undoBtn").addEventListener("click", () => state.socket?.emit("canvas:undo", { canvasId }));
   document.getElementById("redoBtn").addEventListener("click", () => state.socket?.emit("canvas:redo", { canvasId }));
+  document.getElementById("mobileUndoBtn")?.addEventListener("click", () => state.socket?.emit("canvas:undo", { canvasId }));
+  document.getElementById("mobileRedoBtn")?.addEventListener("click", () => state.socket?.emit("canvas:redo", { canvasId }));
+  document.getElementById("mobileReplayBtn")?.addEventListener("click", () => {
+    closeMobileDrawers();
+    toggleTimelapse();
+  });
+
+  // Mobile slide-up drawers
+  const drawerIds = ["toolDock", "brushPanel", "inspectorPanel"];
+  const drawerBackdrop = document.getElementById("mobileDrawerBackdrop");
+  let openDrawerId = null;
+
+  function closeMobileDrawers() {
+    openDrawerId = null;
+    drawerIds.forEach((id) => document.getElementById(id)?.classList.remove("open"));
+    drawerBackdrop?.classList.add("hidden");
+    document.querySelectorAll("[data-open-drawer]").forEach((b) => b.classList.remove("text-pinkAccent"));
+  }
+
+  function toggleMobileDrawer(id) {
+    if (openDrawerId === id) {
+      closeMobileDrawers();
+      return;
+    }
+    closeMobileDrawers();
+    openDrawerId = id;
+    document.getElementById(id)?.classList.add("open");
+    drawerBackdrop?.classList.remove("hidden");
+    document.querySelectorAll(`[data-open-drawer="${id}"]`).forEach((b) => b.classList.add("text-pinkAccent"));
+  }
+
+  document.querySelectorAll("[data-open-drawer]").forEach((btn) =>
+    btn.addEventListener("click", () => toggleMobileDrawer(btn.dataset.openDrawer))
+  );
+  document.querySelectorAll("[data-close-drawer]").forEach((btn) =>
+    btn.addEventListener("click", closeMobileDrawers)
+  );
+  drawerBackdrop?.addEventListener("click", closeMobileDrawers);
+  window.addEventListener("resize", () => {
+    if (window.innerWidth >= 1024) closeMobileDrawers();
+  });
   document.getElementById("clearCanvasBtn").addEventListener("click", () => {
     if (confirm("Clear all strokes on this shared canvas?")) {
       state.socket?.emit("canvas:clear", { canvasId });
@@ -1230,7 +1274,7 @@
     // Configure canvas resolution & surface class
     mainCanvas.width = onionCanvas.width = previewCanvas.width = fxCanvas.width = state.canvas.width;
     mainCanvas.height = onionCanvas.height = previewCanvas.height = fxCanvas.height = state.canvas.height;
-    artboardFrame.className = `relative overflow-hidden rounded-lg border border-border-light/60 surface-${state.canvas.surface || "dark"}`;
+    artboardFrame.className = `relative overflow-hidden rounded-lg border border-border-light/60 touch-draw surface-${state.canvas.surface || "dark"}`;
 
     renderToolDock();
     renderBrushVariants();
